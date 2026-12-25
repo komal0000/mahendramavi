@@ -10,6 +10,11 @@ class ManualController extends Controller
     /**
      * Manual sections: key => [title, icon, keywords, html]
      */
+    public static function allSections(): array
+    {
+        return (new static())->sections();
+    }
+
     private function sections(): array
     {
         return [
@@ -18,7 +23,7 @@ class ManualController extends Controller
                 'icon' => 'home',
                 'keywords' => 'login sign in dashboard navigate sidebar profile logout password',
                 'html' => <<<'HTML'
-<p>Welcome to the PUSOE admin panel. This manual explains every website-section feature. The school section (students, exams, attendance, HR scores) is hidden while <code>all=false</code> in <code>.env</code>.</p>
+<p>Welcome to the admin panel. This manual covers every module available in the sidebar: <strong>Website</strong>, <strong>Students &amp; Houses</strong>, <strong>ID Card Generator</strong>, <strong>School Attendance</strong>, <strong>Exams &amp; Assessments</strong>, <strong>Billing</strong>, <strong>Accounting</strong>, <strong>HR &amp; Settings</strong>, and the <strong>Token-Gated MCP Server</strong>.</p>
 <h6>Signing in</h6>
 <ul>
   <li>Go to <code>/admin/login</code> and sign in with your administrator email and password.</li>
@@ -727,6 +732,172 @@ HTML,
   <li>Use Activate/Deactivate for popups instead of deleting announcement history.</li>
   <li>Log out on shared machines; never share admin credentials.</li>
   <li>Back up the database and <code>public/uploads</code> before bulk changes.</li>
+</ul>
+HTML,
+            ],
+
+            'students' => [
+                'title' => 'Students (List, Add, Photo, House, Mass Add)',
+                'icon' => 'groups',
+                'keywords' => 'student add edit photo image house mass add mass insert approve detail rollno',
+                'html' => <<<'HTML'
+<p>Location: sidebar → <strong>Student</strong> (<code>/admin/student</code>).</p>
+<h6>List &amp; Search</h6>
+<ul>
+  <li>Filter by <strong>Academic Year</strong>, <strong>Level</strong>, and optional <strong>Section</strong>, then click <strong>Load Students</strong>.</li>
+  <li>The table displays Admission No, Roll No, <strong>Photo</strong> thumbnail, Name, <strong>House</strong> badge, Phone, Class, Gender, and quick links to <strong>Edit</strong> and <strong>Detail</strong>.</li>
+</ul>
+<h6>Add New Student (3-Step Wizard)</h6>
+<ul>
+  <li>Location: <strong>Student → Add New</strong> (<code>/admin/student/add</code>).</li>
+  <li><strong>Step 1 (Admission):</strong> Select Academic Year, Level, Section, and Roll No (auto-suggested). Tick the lock checkbox next to a field to keep its value for bulk entry.</li>
+  <li><strong>Step 2 (Student &amp; Family):</strong> Fill in student details, select a <strong>House</strong>, and upload a <strong>Student Photo</strong> (<code>photo</code>).</li>
+  <li><strong>Step 3 (Optional &amp; Documents):</strong> Upload supporting documents, medical/BPL info, and previous school records, then click Save.</li>
+</ul>
+<h6>Edit, Detail &amp; Mass Add</h6>
+<ul>
+  <li><strong>Edit:</strong> Update any student field, change their House, upload a new photo, or tick <em>Remove</em> to clear the existing photo.</li>
+  <li><strong>Detail:</strong> View full student profile, photo, house badge, registration history, and uploaded documents.</li>
+  <li><strong>Mass Add:</strong> Grid entry for creating multiple students in one class/section at once with automatic roll number assignment.</li>
+</ul>
+HTML,
+            ],
+
+            'houses' => [
+                'title' => 'House System',
+                'icon' => 'flag',
+                'keywords' => 'house system color motto captain assign student',
+                'html' => <<<'HTML'
+<p>Location: sidebar → <strong>Student → Houses</strong> (<code>/admin/house</code>).</p>
+<ul>
+  <li><strong>Add House:</strong> Enter House Name (e.g. Red House, Sagarmatha), optional Code, pick a <strong>Color</strong>, Motto, House Captain, and Active status.</li>
+  <li><strong>Edit / Delete:</strong> Click <strong>Edit</strong> to update details or <strong>Delete</strong> to remove a house (assigned students are safely unassigned without being deleted).</li>
+  <li><strong>Assigning Students:</strong> Assign a student's house from <strong>Student → Add New</strong> or <strong>Student → Edit</strong>. House badges and colors appear automatically in the student list, student detail page, and ID Card Generator.</li>
+</ul>
+HTML,
+            ],
+
+            'id-cards' => [
+                'title' => 'ID Card Generator (Designer & PDF Export)',
+                'icon' => 'badge',
+                'keywords' => 'id card generator template drag drop canva pdf export print placeholder house badge',
+                'html' => <<<'HTML'
+<p>Location: sidebar → <strong>Student → ID Card Generator</strong> (<code>/admin/id-cards</code>).</p>
+<h6>Canva-Style Template Designer</h6>
+<ul>
+  <li><strong>Templates:</strong> Choose an existing template, or click <strong>+ Portrait</strong> / <strong>+ Landscape</strong> to start from a CR80 preset (54mm × 85.6mm).</li>
+  <li><strong>Elements &amp; Placeholders (Left Panel):</strong> Click or drag elements onto the card: <em>Student Photo</em>, <em>Student Name</em>, <em>Admission No</em>, <em>Roll No</em>, <em>Class &amp; Section</em>, <em>Academic Year</em>, <em>House Badge (Auto Color)</em>, <em>DOB</em>, <em>Phone</em>, <em>Father/Guardian Name</em>, <em>Address</em>, <em>School Name</em>, <em>Custom Text</em>, <em>Rectangle/Banner</em>, or upload a <em>Logo/Stamp</em>.</li>
+  <li><strong>Canvas Editing:</strong> Drag elements to reposition, drag the bottom-right handle to resize, use Arrow keys to nudge (hold Shift for 5px), and press Delete to remove.</li>
+  <li><strong>Inspector (Right Panel):</strong> Customize template name, orientation, background color/image, and selected element coordinates, size, font size, weight, alignment, colors, border radius, and layer order (Front/Back).</li>
+  <li>Click <strong>Save Template</strong> to persist changes. Toggle <strong>Sample Data Preview</strong> to preview placeholders with realistic sample data.</li>
+</ul>
+<h6>Batch Generation &amp; PDF Export</h6>
+<ul>
+  <li>Filter students by <strong>Academic Year</strong>, <strong>Level</strong>, <strong>Section</strong>, <strong>House</strong>, or search term, then click <strong>Load Students</strong>.</li>
+  <li>Select/deselect individual students and inspect the live card grid preview.</li>
+  <li>Click <strong>Download PDF</strong> for a multi-card A4 PDF file, or <strong>Print / Save as PDF</strong> to open the exact-millimeter print layout.</li>
+</ul>
+HTML,
+            ],
+
+            'school-attendance' => [
+                'title' => 'School Attendance, Teachers & Holidays',
+                'icon' => 'event_available',
+                'keywords' => 'student attendance teacher attendance teachers classes holidays report calendar ad bs',
+                'html' => <<<'HTML'
+<p>Location: sidebar → <strong>School Attendance</strong> group (enabled when <code>school=true</code> in <code>.env</code>).</p>
+<ul>
+  <li><strong>Student Attendance:</strong> Select date (AD or BS), Academic Year, Level, and Section to mark Present/Absent/Late for students.</li>
+  <li><strong>Teacher Attendance:</strong> Mark daily attendance for teachers separately from student attendance.</li>
+  <li><strong>Teachers &amp; Classes:</strong> Create teacher accounts (<code>role=3</code>) and assign them to specific Academic Years, Levels, and Sections.</li>
+  <li><strong>Holidays:</strong> Mark school holidays by date; they are displayed as labels on attendance screens.</li>
+  <li><strong>Attendance Report:</strong> View class-wise and student-wise attendance summaries and export CSV reports.</li>
+</ul>
+HTML,
+            ],
+
+            'exams-assessments' => [
+                'title' => 'Exams & Assessments',
+                'icon' => 'assignment',
+                'keywords' => 'exam subject partial marks assessment grade',
+                'html' => <<<'HTML'
+<p>Locations: sidebar → <strong>School → Assessments</strong> (<code>/admin/assessment</code>) and <strong>Exam</strong> (<code>/admin/exam</code>).</p>
+<ul>
+  <li><strong>Assessments:</strong> Manage personal, social, and academic performance assessment rubrics and points.</li>
+  <li><strong>Exams:</strong> Create exams per Academic Year, configure <strong>Exam Subjects</strong> (full marks, pass marks, credit hours, partials), and enter student marks.</li>
+</ul>
+HTML,
+            ],
+
+            'billing' => [
+                'title' => 'Billing & Fee Management',
+                'icon' => 'account_balance_wallet',
+                'keywords' => 'billing fee structure discount scheme generate dues payment receipt ledger defaulter',
+                'html' => <<<'HTML'
+<p>Location: sidebar → <strong>Billing</strong> group (enabled when <code>billing=true</code> in <code>.env</code>).</p>
+<ul>
+  <li><strong>Billing Dashboard:</strong> Overview of invoiced amounts, collections, and dues.</li>
+  <li><strong>Fee Structures:</strong> Define grade-level fee heads and amounts per Academic Year.</li>
+  <li><strong>Discount Schemes &amp; Student Discounts:</strong> Create percentage/fixed discount schemes and assign them to students.</li>
+  <li><strong>Generate Dues:</strong> Idempotently generate monthly, term, or one-time invoices for a class.</li>
+  <li><strong>Payments / Receipts:</strong> Record payments (FIFO allocation across unpaid invoices, handles overpay credit) and print receipts.</li>
+  <li><strong>Student Ledger &amp; Defaulters:</strong> Inspect individual student fee ledgers and list students with overdue balances.</li>
+</ul>
+HTML,
+            ],
+
+            'accounting' => [
+                'title' => 'Accounting & Document Vault',
+                'icon' => 'calculate',
+                'keywords' => 'accounting chart of accounts parties voucher trial balance ledger income expenditure balance sheet vat tds goswara fixed assets document vault fiscal year',
+                'html' => <<<'HTML'
+<p>Location: sidebar → <strong>Accounting</strong> group (enabled when <code>accounting=true</code> in <code>.env</code>).</p>
+<ul>
+  <li><strong>Chart of Accounts &amp; Parties:</strong> Manage Asset, Liability, Income, and Expense accounts along with Vendors/Parties.</li>
+  <li><strong>Vouchers &amp; New Voucher:</strong> Create balanced double-entry vouchers with Nepali fiscal-year numbering, or reverse posted vouchers.</li>
+  <li><strong>Reports &amp; Statements:</strong> Trial Balance, Account Ledger, Income &amp; Expenditure, Balance Sheet, Receipts &amp; Payments, Day Book, Party Statement, VAT &amp; TDS, and Goswara Register.</li>
+  <li><strong>Fixed Assets &amp; Fiscal Year Closing:</strong> Track depreciable assets and lock/carry forward closed fiscal years.</li>
+  <li><strong>Document Vault:</strong> Store private ZIP/document archives securely outside the public web root.</li>
+</ul>
+HTML,
+            ],
+
+            'hr-settings' => [
+                'title' => 'HR Employees & School Settings',
+                'icon' => 'settings',
+                'keywords' => 'employee hr level section academic year caste religion category',
+                'html' => <<<'HTML'
+<p>Locations: sidebar → <strong>School → HR</strong> and <strong>School → Settings</strong>.</p>
+<ul>
+  <li><strong>Employees:</strong> Add, edit, and remove staff/employee records.</li>
+  <li><strong>Level &amp; Sections:</strong> Configure classes/programs and their sections/semesters.</li>
+  <li><strong>Academic Years:</strong> Manage academic years, active status, and admission open flags.</li>
+  <li><strong>Caste, Religions &amp; Categories:</strong> Maintain master lookup lists used in student admission forms.</li>
+</ul>
+HTML,
+            ],
+
+            'mcp-server' => [
+                'title' => 'Token-Gated MCP Server & API Tokens',
+                'icon' => 'vpn_key',
+                'keywords' => 'mcp token bearer api automation cursor claude tools sidebar',
+                'html' => <<<'HTML'
+<p>Location: sidebar → <strong>MCP Tokens</strong> (<code>/admin/mcp-tokens</code>). Endpoint: <code>POST /mcp</code>.</p>
+<h6>Creating &amp; Managing Tokens</h6>
+<ul>
+  <li>Enter a <strong>Token Name</strong>, optional expiry in days, and allowed tools (<code>*</code> for full admin access, or a comma-separated list of tool names).</li>
+  <li>Copy the generated <code>mcp_...</code> Bearer token immediately—it is hashed (SHA-256) in the database and shown only once.</li>
+  <li>Use <strong>Revoke / Activate</strong> or <strong>Delete</strong> to disable access at any time.</li>
+</ul>
+<h6>Connecting an MCP Client</h6>
+<ul>
+  <li>Send JSON-RPC 2.0 requests (<code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>) to <code>/mcp</code> with header <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+  <li>Requests without a valid, active, non-expired admin token receive <code>401 Unauthorized</code>.</li>
+</ul>
+<h6>Available MCP Tools</h6>
+<ul>
+  <li>Covers all admin capabilities: <code>admin_dashboard</code>, <code>admin_profile</code>, <code>students</code>, <code>houses</code>, <code>id_cards</code>, <code>student_attendance</code>, <code>teacher_attendance</code>, <code>teachers_and_classes</code>, <code>courses</code>, <code>holidays</code>, <code>attendance_report</code>, <code>assessments</code>, <code>exams</code>, <code>employees</code>, <code>levels_and_sections</code>, <code>academic_years</code>, <code>castes</code>, <code>religions</code>, <code>categories</code>, all <strong>Billing</strong> tools (<code>billing_*</code>), all <strong>Accounting</strong> tools (<code>accounting_*</code>), <strong>Website</strong> tools (<code>website_*</code>, <code>setting_*</code>), and <code>mcp_tokens</code>.</li>
+  <li>Every sidebar page type in <code>\App\Data::pageTypes</code> has its own dedicated tool: <code>page_dept</code>, <code>page_about</code>, <code>page_news</code>, <code>page_fac</code>, <code>page_fau</code>, <code>page_not</code>, <code>page_career</code>, <code>page_msg</code>, <code>page_ach</code>, <code>page_alumni</code>, <code>page_prog</code>, <code>page_club</code>, and <code>page_custom</code>.</li>
 </ul>
 HTML,
             ],

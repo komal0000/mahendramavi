@@ -254,4 +254,21 @@ class HouseIdCardMcpTest extends TestCase
         $this->post(route('admin.mcp-tokens.delete', $token))->assertRedirect(route('admin.mcp-tokens.index'));
         $this->assertDatabaseMissing('mcp_tokens', ['id' => $token->id]);
     }
+
+    public function test_full_manual_pages_render_all_new_sections(): void
+    {
+        $this->actingAs($this->admin);
+
+        $this->get(route('admin.manual.index'))
+            ->assertOk()
+            ->assertSee('House System')
+            ->assertSee('ID Card Generator')
+            ->assertSee('Token-Gated MCP Server')
+            ->assertSee('Billing')
+            ->assertSee('Accounting');
+
+        foreach (['students', 'houses', 'id-cards', 'school-attendance', 'exams-assessments', 'billing', 'accounting', 'hr-settings', 'mcp-server'] as $slug) {
+            $this->get(route('admin.manual.show', $slug))->assertOk();
+        }
+    }
 }

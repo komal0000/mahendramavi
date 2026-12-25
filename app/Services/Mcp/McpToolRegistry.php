@@ -4,6 +4,7 @@ namespace App\Services\Mcp;
 
 use App\Data;
 use App\Http\Controllers\Admin\IdCardController;
+use App\Http\Controllers\Admin\ManualController;
 use App\Models\AcademicYear;
 use App\Models\Account;
 use App\Models\AccountingDocument;
@@ -199,10 +200,23 @@ class McpToolRegistry
             'List or view admin user manual sections.',
             $this->actionSchema(['list_sections', 'get_section']),
             ['action'],
-            fn (array $args) => [
-                'sections' => ['overview', 'students', 'houses', 'id-cards', 'attendance', 'billing', 'accounting', 'website', 'mcp'],
-                'requested' => $args['data']['section'] ?? null,
-            ]
+            function (array $args) {
+                $sections = ManualController::allSections();
+                if ($args['action'] === 'get_section') {
+                    $key = $args['data']['section'] ?? '';
+                    if (!isset($sections[$key])) {
+                        throw new \InvalidArgumentException("Unknown manual section: {$key}");
+                    }
+                    return [
+                        'key' => $key,
+                        'title' => $sections[$key]['title'],
+                        'content' => trim(strip_tags($sections[$key]['html'])),
+                    ];
+                }
+                return [
+                    'sections' => collect($sections)->map(fn ($s, $k) => ['key' => $k, 'title' => $s['title']])->values()->all(),
+                ];
+            }
         );
     }
 
